@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Otaku Library — Anime • Manga • Light Novels</title>
+    <meta name="description" content="Track anime, manga, and light novels with progress, ratings, stats, and charts." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="https://fav.farm/%F0%9F%8E%9E%EF%B8%8F" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo">🌸</span>
+        <h1>My Otaku Library</h1>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggle" class="btn ghost" title="Toggle theme">🌓</button>
+        <button id="openStats" class="btn" title="Open stats">📊 Stats</button>
+        <button id="openAdd" class="btn primary" title="Add new">＋ Add</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="controls">
+        <div class="search">
+          <input id="searchInput" type="search" placeholder="Search title, author, studio..." />
+        </div>
+        <div class="filters">
+          <select id="typeFilter">
+            <option value="all">All Types</option>
+            <option value="anime">Anime</option>
+            <option value="manga">Manga</option>
+            <option value="ln">Light Novel</option>
+          </select>
+          <select id="seasonFilter">
+            <option value="all">All Seasons</option>
+            <option>Winter</option>
+            <option>Spring</option>
+            <option>Summer</option>
+            <option>Fall</option>
+          </select>
+          <select id="statusFilter">
+            <option value="all">All Status</option>
+            <option value="planning">Planning</option>
+            <option value="watching">Watching/Reading</option>
+            <option value="completed">Completed</option>
+            <option value="on_hold">On Hold</option>
+            <option value="dropped">Dropped</option>
+          </select>
+          <select id="sortSelect">
+            <option value="updated_desc">Recently Updated</option>
+            <option value="title_asc">Title A→Z</option>
+            <option value="title_desc">Title Z→A</option>
+            <option value="rating_desc">Rating High→Low</option>
+            <option value="progress_desc">Progress High→Low</option>
+            <option value="time_desc">Time Spent High→Low</option>
+          </select>
+        </div>
+        <div class="bulk">
+          <button id="bulkComplete" class="btn">Mark Completed</button>
+          <button id="bulkDelete" class="btn warning">Delete Selected</button>
+          <button id="exportBtn" class="btn ghost">Export JSON</button>
+          <label class="import">
+            <input id="importInput" type="file" accept="application/json" />
+            <span class="btn">Import JSON</span>
+          </label>
+        </div>
+      </section>
+
+      <section id="libraryGrid" class="grid" aria-live="polite"></section>
+    </main>
+
+    <dialog id="entryDialog" class="modal">
+      <form id="entryForm" method="dialog">
+        <header>
+          <h3 id="dialogTitle">Add Entry</h3>
+          <button type="button" class="icon-btn" data-action="close">✕</button>
+        </header>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="type">Type</label>
+            <select id="type" name="type" required>
+              <option value="anime">Anime</option>
+              <option value="manga">Manga</option>
+              <option value="ln">Light Novel</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="title">Title</label>
+            <input id="title" name="title" required placeholder="Title" />
+          </div>
+          <div class="form-field">
+            <label for="season">Season</label>
+            <select id="season" name="season">
+              <option>Winter</option>
+              <option>Spring</option>
+              <option>Summer</option>
+              <option>Fall</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="year">Year</label>
+            <input id="year" name="year" type="number" min="1970" max="2100" placeholder="2024" />
+          </div>
+          <div class="form-field">
+            <label for="totalUnits">Total Episodes/Chapters/Volumes</label>
+            <input id="totalUnits" name="totalUnits" type="number" min="0" step="1" />
+          </div>
+          <div class="form-field">
+            <label for="progressUnits">Progress</label>
+            <input id="progressUnits" name="progressUnits" type="number" min="0" step="1" />
+          </div>
+          <div class="form-field">
+            <label for="rating">Rating (0-10)</label>
+            <input id="rating" name="rating" type="number" step="0.1" min="0" max="10" />
+          </div>
+          <div class="form-field">
+            <label for="percentage">Completion %</label>
+            <input id="percentage" name="percentage" type="number" step="1" min="0" max="100" />
+          </div>
+          <div class="form-field">
+            <label for="timeSpent">Time Spent (hours)</label>
+            <input id="timeSpent" name="timeSpent" type="number" step="0.1" min="0" />
+          </div>
+          <div class="form-field">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="planning">Planning</option>
+              <option value="watching">Watching/Reading</option>
+              <option value="completed">Completed</option>
+              <option value="on_hold">On Hold</option>
+              <option value="dropped">Dropped</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="coverUrl">Cover URL</label>
+            <input id="coverUrl" name="coverUrl" placeholder="https://..." />
+          </div>
+          <div class="form-field span-2">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Thoughts, favorite moments, arcs..."></textarea>
+          </div>
+        </div>
+        <footer>
+          <button type="submit" class="btn primary">Save</button>
+          <button type="button" class="btn" data-action="close">Cancel</button>
+        </footer>
+        <input type="hidden" id="entryId" name="id" />
+      </form>
+    </dialog>
+
+    <dialog id="statsDialog" class="modal">
+      <header>
+        <h3>Library Stats</h3>
+        <button type="button" class="icon-btn" data-action="close">✕</button>
+      </header>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="label">Total Entries</div>
+          <div class="value" id="statTotal">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Completed</div>
+          <div class="value" id="statCompleted">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Hours Spent</div>
+          <div class="value" id="statHours">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Average Rating</div>
+          <div class="value" id="statAvg">0</div>
+        </div>
+      </div>
+      <div class="charts">
+        <canvas id="typeChart" height="160"></canvas>
+        <canvas id="statusChart" height="160"></canvas>
+      </div>
+    </dialog>
+
+    <template id="cardTemplate">
+      <article class="card">
+        <label class="select">
+          <input type="checkbox" class="select-input" />
+        </label>
+        <div class="cover"></div>
+        <div class="content">
+          <div class="row-1">
+            <h3 class="title"></h3>
+            <span class="badge type"></span>
+          </div>
+          <div class="meta">
+            <span class="season"></span>
+            <span class="year"></span>
+            <span class="status"></span>
+          </div>
+          <div class="progress">
+            <div class="bar"><span class="fill"></span></div>
+            <div class="legend"></div>
+          </div>
+          <div class="ratings">
+            <span class="rating"></span>
+            <span class="time"></span>
+          </div>
+          <p class="notes"></p>
+          <div class="actions">
+            <button class="btn ghost small" data-action="quick-inc">+1</button>
+            <button class="btn small" data-action="edit">Edit</button>
+            <button class="btn warning small" data-action="delete">Delete</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+  </html>
+
